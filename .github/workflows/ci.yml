@@ -8,5 +8,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: npm install
-      - run: PORT=8123 node server/server.js & sleep 2
-      - run: node tests/qa.js http://localhost:8123/
+      - name: Start server and run QA
+        run: |
+          PORT=8123 node server/server.js &
+          SRV=$!
+          sleep 2
+          node tests/qa.js http://localhost:8123/
+          RC=$?
+          kill $SRV || true
+          exit $RC
