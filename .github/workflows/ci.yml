@@ -35,8 +35,5 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: prs.data[0].number,
-              body: '## QA output (CI failure debug)
-```
-' + out + '
-```'
+              body: 'QA output (CI failure debug): ' + out
             });
