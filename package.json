@@ -1,1 +1,14 @@
-{"name":"gaarak","version":"1.0.0","description":"Gaarak: neighborhood help-request map","scripts":{"start":"node server/server.js"},"license":"MIT","repository":"github:yousefkhames/gaarak"}
+{
+  "name": "gaarak",
+  "version": "1.0.0",
+  "description": "Gaarak: neighborhood help-request map",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node tests/qa.js"
+  },
+  "license": "MIT",
+  "repository": "github:yousefkhames/gaarak",
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}
