@@ -13,7 +13,24 @@ jobs:
           PORT=8123 node server/server.js &
           SRV=$!
           sleep 2
-          node tests/qa.js http://localhost:8123/
-          RC=$?
+          node tests/qa.js http://localhost:8123/ | tee /tmp/qa-out.txt
+          RC=${PIPESTATUS[0]}
           kill $SRV || true
           exit $RC
+      - name: Report QA output on failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            if (!context.payload.pull_request) return;
+            const fs = require('fs');
+            const out = fs.readFileSync('/tmp/qa-out.txt', 'utf8').slice(-4000);
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.pull_request.number,
+              body: '## QA output (CI failure debug)
+```
+' + out + '
+```'
+            });
