@@ -26,7 +26,9 @@ const URL=process.argv[2]||'http://localhost:8123/';
    ok(!(await p.$eval('body',e=>e.innerText)).includes('undefined'),'no undefined text');
    // post request
    await p.click('#add');const m=await p.$('#map');const bb=await m.boundingBox();
-   await p.mouse.click(bb.x+bb.width/2,bb.y+bb.height/2-40);
+   const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2-40;
+   console.log('DBG',name,'pickbar hidden after #add:',await p.$eval('#pickbar',e=>e.hidden),'tap point',Math.round(cx),Math.round(cy),'el:',await p.evaluate((x,y)=>{const el=document.elementFromPoint(x,y);return el?(el.tagName+'#'+(el.id||'')+'.'+(el.className&&el.className.baseVal===undefined?String(el.className).split(' ')[0]:'')):'none'},cx,cy),'map box',JSON.stringify(bb));
+   await p.mouse.click(cx,cy);
    await new Promise(r=>setTimeout(r,300));
    ok(await p.$eval('#dlg',e=>e.open),'dialog opens after map tap');
    await p.type('#form input[name=title]','QA test request');await p.click('#submit');
