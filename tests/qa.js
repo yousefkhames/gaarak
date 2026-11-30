@@ -1,4 +1,6 @@
 const puppeteer=require('puppeteer-core');
+const fs=require('fs');
+fs.mkdirSync('/tmp/qa',{recursive:true}); // screenshots below assume the dir exists
 const URL=process.argv[2]||'http://localhost:8123/';
 (async()=>{
  const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-gpu'],headless:'new'});
