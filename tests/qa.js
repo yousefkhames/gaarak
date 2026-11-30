@@ -1,11 +1,19 @@
 const puppeteer=require('puppeteer-core');
 const fs=require('fs');
+const path=require('path');
 fs.mkdirSync('/tmp/qa',{recursive:true}); // screenshots below assume the dir exists
+// The server re-reads db.json on every request, so restore the pristine seed
+// before each viewport: the previous viewport accepts/finishes requests, and
+// later viewports would otherwise start with too few cards (the short list
+// also shrinks the map, which breaks the map-tap click point).
+const DB=path.join(__dirname,'..','server','db.json');
+const SEED=fs.readFileSync(DB,'utf8');
 const URL=process.argv[2]||'http://localhost:8123/';
 (async()=>{
  const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-gpu'],headless:'new'});
  let fails=0;
  for(const [name,vp,lang] of [['desk-ar',{width:1300,height:800},'ar'],['desk-en',{width:1300,height:800},'en'],['mob-ar',{width:390,height:780,isMobile:true,hasTouch:true},'ar'],['mob-en',{width:390,height:780,isMobile:true,hasTouch:true},'en']]){
+  fs.writeFileSync(DB,SEED); // reset server state for this viewport
   const p=await b.newPage();await p.setViewport(vp);const errs=[];
   p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/tile|ERR_|Failed to load resource/.test(m.text()))errs.push(m.text())});
   await p.evaluateOnNewDocument(l=>{localStorage.gk_lang=l;if(!sessionStorage.x){localStorage.removeItem('gk_reqs');localStorage.removeItem('gk_wd');localStorage.removeItem('gk_ui');localStorage.removeItem('gk_hid');sessionStorage.x=1}},lang);

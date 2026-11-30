@@ -2,9 +2,6 @@ name: CI
 on: [push, pull_request]
 jobs:
   test:
-    permissions:
-      contents: read
-      issues: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,24 +17,3 @@ jobs:
           RC=${PIPESTATUS[0]}
           kill $SRV || true
           exit $RC
-      - name: Report QA output on failure
-        if: failure()
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            async function post(body) {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: 1,
-                body: body
-              });
-            }
-            try {
-              let out = '(no qa output file)';
-              try { out = fs.readFileSync('/tmp/qa-out.txt', 'utf8').slice(-4000); } catch (e) { out = 'readFileSync failed: ' + e.message; }
-              await post('QA output (CI failure debug): ' + out);
-            } catch (e) {
-              core.setFailed('debug step failed: ' + e.message);
-            }
