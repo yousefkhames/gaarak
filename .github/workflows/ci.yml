@@ -1,0 +1,19 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm install
+      - name: Start server and run QA
+        run: |
+          PORT=8123 node server/server.js &
+          SRV=$!
+          sleep 2
+          node tests/qa.js http://localhost:8123/ | tee /tmp/qa-out.txt
+          RC=${PIPESTATUS[0]}
+          kill $SRV || true
+          exit $RC

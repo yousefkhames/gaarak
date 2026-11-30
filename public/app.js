@@ -51,7 +51,7 @@ function render(){
  document.getElementById('chips').innerHTML=['all',...Object.keys(ICON)].map(k=>`<span class="chip ${filter===k?'on':''}" data-f="${k}">${k==='all'?t('all'):ic(k,14)+' '+T[lang].cats[k]}</span>`).join('');
  layer.clearLayers();
  let list=reqs.filter(r=>!HID().includes(r.id)).map(r=>({...r,d:dist(pos,r)}));
- list.filter(r=>r.status!=='done').forEach(r=>L.marker([r.lat,r.lng],{icon:L.divIcon({className:'',html:`<div class="pin" style="background:${COL[r.cat]}">${ic(r.cat,16,'#fff')}</div>`,iconSize:[34,34],iconAnchor:[17,34]})}).addTo(layer).bindPopup(`<b>${esc(r.title)}</b><br>${r.reward} ${t('pts')}`).on('click',()=>{}));
+ list.filter(r=>r.status!=='done').forEach(r=>L.marker([r.lat,r.lng],{icon:L.divIcon({className:'',html:`<div class="pin" style="background:${COL[r.cat]}">${ic(r.cat,16,'#fff')}</div>`,iconSize:[34,34],iconAnchor:[17,34]})}).addTo(layer).bindPopup(`<b>${esc(r.title)}</b><br>${r.reward} ${t('pts')}`).on('click',e=>{if(picking){map.closePopup();pickAt(e.latlng)}}));
  const el=document.getElementById('list');
  if(tab==='board'){const sc={};reqs.filter(r=>r.status==='done'&&r.helper).forEach(r=>sc[r.helper]=(sc[r.helper]||0)+r.reward);const base={Omar:420,Hana:310,Karim:260,Salma:190};for(const k in base)sc[k]=(sc[k]||0)+base[k];
   el.innerHTML=Object.entries(sc).sort((a,b)=>b[1]-a[1]).map(([n,p],i)=>`<div class="lb"><span>${['🥇','🥈','🥉'][i]||i+1+'.'} ${n===ME?t('you'):n}</span><b>${n(p)} ${t('pts')}</b></div>`).join('');return}
@@ -85,7 +85,8 @@ const stopPick=()=>{picking=false;document.getElementById('pickbar').hidden=true
 document.getElementById('add').onclick=()=>{picking=true;picked=null;document.getElementById('pickbar').hidden=false};
 document.getElementById('pcancel').onclick=stopPick;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&picking&&!dlg.open)stopPick()});
-map.on('click',e=>{if(!picking)return;picked=e.latlng;if(pickMark)pickMark.remove();pickMark=L.marker(e.latlng).addTo(map);if(!dlg.open)dlg.showModal();document.getElementById('pickhint').textContent='✓ '+e.latlng.lat.toFixed(4)+', '+e.latlng.lng.toFixed(4)});
+const pickAt=ll=>{picked=ll;if(pickMark)pickMark.remove();pickMark=L.marker(ll).addTo(map);if(!dlg.open)dlg.showModal();document.getElementById('pickhint').textContent='✓ '+ll.lat.toFixed(4)+', '+ll.lng.toFixed(4)};
+map.on('click',e=>{if(!picking)return;pickAt(e.latlng)});
 dlg.addEventListener('close',async()=>{const wasPicking=picking;stopPick();if(pickMark){pickMark.remove();pickMark=null}
  if(dlg.returnValue!=='ok')return;const f=new FormData(document.getElementById('form'));const at=picked||{lat:pos.lat+(Math.random()-.5)*.01,lng:pos.lng+(Math.random()-.5)*.01};
  await store.add({title:f.get('title'),cat:f.get('cat'),reward:+f.get('reward')||20,desc:String(f.get('desc')||'').slice(0,200),urgent:!!f.get('urgent'),lat:at.lat,lng:at.lng});document.getElementById('form').reset();toast(t('posted'));load()});
