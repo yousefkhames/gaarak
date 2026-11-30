@@ -2,6 +2,9 @@ name: CI
 on: [push, pull_request]
 jobs:
   test:
+    permissions:
+      contents: read
+      issues: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
